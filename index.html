@@ -78,14 +78,23 @@ button,input,select,textarea{font:inherit;color:inherit}
 .nav{position:fixed;inset:auto 0 0;z-index:15;background:var(--surface);border-top:1px solid var(--line);padding-bottom:var(--sab)}
 .nav .in{max-width:560px;margin:0 auto;height:var(--nav);display:grid;grid-template-columns:repeat(5,1fr);position:relative}
 .nav .ind{position:absolute;top:-22px;left:0;width:20%;height:56px;display:grid;place-items:center;pointer-events:none;
-  transform:translateX(calc(var(--i,0) * 100%));transition:transform .38s cubic-bezier(.3,1.3,.5,1)}
+  transform:translateX(calc(var(--i,0) * 100%));transition:transform .55s cubic-bezier(.65,0,.35,1),opacity .3s}
 .nav .ind::before{content:"";width:54px;height:54px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 6px var(--paper),0 6px 16px rgba(8,60,75,.28)}
+.nav .ind.uszik::before{animation:uszik .55s cubic-bezier(.65,0,.35,1)}
+@keyframes uszik{0%{transform:none}45%{transform:scale(1.18,.84)}100%{transform:none}}
 .nav a{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;padding-bottom:8px;text-decoration:none;color:var(--muted);font-size:.72rem;font-weight:600;position:relative;z-index:1}
-.nav a svg{width:22px;height:22px;transition:transform .38s cubic-bezier(.3,1.3,.5,1),color .2s}
+.nav a svg{width:22px;height:22px;transition:transform .45s cubic-bezier(.65,0,.35,1),color .25s}
+.nav a span{transition:transform .45s cubic-bezier(.65,0,.35,1)}
+.nav a[aria-current="page"] svg{transition-delay:.12s}
 .nav a[aria-current="page"]{color:var(--ink)}
 .nav a[aria-current="page"] svg{transform:translateY(-22px) scale(1.08);color:#FFFFFF}
 .nav a[aria-current="page"] span{transform:translateY(-2px)}
-@media (prefers-reduced-motion:reduce){.nav .ind,.nav a svg{transition:none}}
+@media (prefers-reduced-motion:reduce){.nav .ind,.nav a svg,.nav a span{transition:none}.nav .ind.uszik::before{animation:none}}
+
+/* Téli háttér (advent első vasárnapjától december 26-ig) */
+#havazas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+main{position:relative;z-index:1}
+.iconbtn.hogomb[aria-pressed="false"]{opacity:.6}
 
 main .wrap{padding-block:22px 40px;display:grid;gap:26px}
 
@@ -345,6 +354,7 @@ details.past summary{cursor:pointer;color:var(--muted);font-weight:600;padding:8
   <img class="embl" src="ikonok/embl.png" alt="">
   <div class="tb-title"><b id="tbCim">Magdala</b><span id="tbDatum"></span></div>
   <span class="who" id="tbWho" hidden></span>
+  <button class="iconbtn hogomb" id="hoGomb" aria-label="Havazás be/ki" hidden></button>
   <button class="iconbtn" id="temaGomb" aria-label="Világos/sötét téma"></button>
   <a class="iconbtn" id="fiokGomb" href="#fiok" aria-label="Fiók és belépés"></a>
 </div></header>
@@ -356,7 +366,7 @@ details.past summary{cursor:pointer;color:var(--muted);font-weight:600;padding:8
 <script>
 (function(){
 'use strict';
-var VERZIO='2.2.0';
+var VERZIO='2.3.0';
 var API=(window.MAGDALA_API||'').trim();
 
 /* ---------- ikonok (vonalas) ---------- */
@@ -373,6 +383,7 @@ var I={
   plus:'<path d="M12 5v14M5 12h14"/>',
   le:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
   play:'<path d="M8 5.5v13l10.5-6.5z"/>',
+  ho:'<path d="M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5M9.5 4l2.5 2 2.5-2M9.5 20l2.5-2 2.5 2M4 10.4l3.1-.5-1-3M20 13.6l-3.1.5 1 3M4 13.6l3.1.5-1 3M20 10.4l-3.1-.5 1-3"/>',
   chat:'<path d="M4 5.5h16v10H9l-5 4z"/>',
   gallery:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="9.5" r="1.8"/><path d="m4 18 5.5-5.5 4 4 2.5-2.5 4.5 4.5"/>'
 };
@@ -677,8 +688,8 @@ function albumKepek(id){return S.kepek.filter(function(k){return k.albumId===id}
 function albumok(){return S.albumok.slice().sort(function(a,b){return(b.datum||'').localeCompare(a.datum||'')})}
 function vGaleria(){
   if(ui.album){var al=S.albumok.filter(function(a){return a.id===ui.album})[0];if(al)return vAlbum(al);ui.album=null}
-  var l=albumok(),h='<section class="sec-head"><div><div class="eyebrow">'+l.length+' album</div><h2>Galéria</h2></div></section>';
-  if(!l.length)return h+'<p class="empty">Még nincs album.'+(admin()?' A + gombbal hozhatsz létre egyet.':'')+'</p>';
+  var l=albumok(),h='<section class="sec-head"><div><div class="eyebrow">'+l.length+' album</div><h2>Galéria</h2></div>'+(admin()?'<div class="acts"><button class="btn small primary" data-act="new" data-kind="album">'+svg('plus')+'Új album</button></div>':'')+'</section>';
+  if(!l.length)return h+'<p class="empty">Még nincs album.'+(admin()?' Az „Új album” gombbal hozhatsz létre egyet, aztán képeket és YouTube-videókat tehetsz bele.':'')+'</p>';
   h+='<section class="albums">'+l.map(function(a){var k=albumKepek(a.id),bor=albumBor(a,k),vdb=k.filter(function(x){return x.video}).length;
     return'<a class="acard" href="#galeria/'+esc(a.id)+'"><div class="cov">'+(bor?'<img src="'+esc(borKep(bor,640))+'" alt="" loading="lazy" referrerpolicy="no-referrer">':svg('gallery'))+(vdb?'<span class="vdb">'+svg('play')+vdb+' videó</span>':'')+'</div>'+
     '<div class="ab">'+(belepve()&&!a.nyilvanos?'<div class="chips"><span class="chip belso">Csak tagoknak</span></div>':'')+'<h3>'+esc(a.cim)+'</h3><div class="meta"><span>'+esc(a.datum?a.datum.slice(0,4)+'. '+dShort(toDate(a.datum)):'')+'</span><span>'+darabSz(k)+'</span></div></div></a>'}).join('')+'</section>';
@@ -742,7 +753,7 @@ function render(){
   UJ=ujdonsagok();jelveny(UJ.ossz);
   document.title=(ui.tab==='kezdo'?'':(CIMEK[ui.tab]||'')+' – ')+'Magdala Ökumenikus Kórus, Maglód';
   var items=navItems(),idx=-1;items.forEach(function(x,i){if(x[0]===ui.tab)idx=i});
-  document.getElementById('nav').innerHTML='<span class="ind" style="--i:'+Math.max(idx,0)+(idx<0?';opacity:0':'')+'"></span>'+items.map(function(x){return'<a href="#'+x[0]+'"'+(x[0]===ui.tab?' aria-current="page"':'')+'>'+svg(x[2])+'<span>'+x[1]+'</span>'+(x[0]==='korter'?szamHtml(UJ.ossz):'')+'</a>'}).join('');
+  navRajzol(items,idx);
   document.getElementById('tbCim').textContent=CIMEK[ui.tab]||'Magdala';
   document.getElementById('tbDatum').textContent=dLong(new Date());
   var who=document.getElementById('tbWho');who.hidden=!belepve();who.textContent=admin()?'Szerkesztő':sess.nev;
@@ -757,6 +768,18 @@ function render(){
   h+=({rolunk:vRolunk,kezdo:vKezdo,naptar:vNaptar,kottak:vKottak,galeria:vGaleria,korter:vKorter,belepes:vBelepes,fiok:vFiok}[ui.tab]||vKezdo)();
   root.innerHTML=h;fab();
 }
+/* Az alsó menüt csak akkor építjük újra, ha a menüpontok változnak (belépés/kilépés),
+   különben csak a jelölést állítjuk át – így a kék kör átúszik az új helyére. */
+var navElozo=null;
+function navRajzol(items,idx){var nav=document.getElementById('nav'),kulcs=items.map(function(x){return x[0]}).join(',');
+  if(nav.getAttribute('data-k')!==kulcs){nav.setAttribute('data-k',kulcs);
+    nav.innerHTML='<span class="ind"></span>'+items.map(function(x){return'<a href="#'+x[0]+'" data-nav="'+x[0]+'">'+svg(x[2])+'<span>'+x[1]+'</span></a>'}).join('');navElozo=null}
+  var ind=nav.querySelector('.ind');ind.style.setProperty('--i',Math.max(idx,0));ind.style.opacity=idx<0?'0':'';
+  if(navElozo!=null&&idx>=0&&navElozo>=0&&navElozo!==idx){ind.classList.remove('uszik');void ind.offsetWidth;ind.classList.add('uszik')}
+  navElozo=idx;
+  Array.prototype.forEach.call(nav.querySelectorAll('a'),function(a){var k=a.getAttribute('data-nav');
+    if(k===ui.tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+    if(k==='korter'){var regi=a.querySelector('.szam'),uj=szamHtml(UJ.ossz);if((regi?regi.outerHTML:'')!==uj){if(regi)regi.remove();if(uj)a.insertAdjacentHTML('beforeend',uj)}}})}
 var FAB={kezdo:'hir',naptar:'esemeny',kottak:'darab',galeria:'album'};
 var FAB_KT={szavazas:'szavazas',letoltes:'dokumentum',tagok:'tag'};
 function fab(){var f=document.getElementById('fab');var k=admin()&&S?(ui.tab==='korter'?FAB_KT[ui.ksub]:FAB[ui.tab]):null;
@@ -1021,6 +1044,41 @@ function tema(t){document.documentElement.setAttribute('data-tema',t);document.g
 var tm=ls('mg-tema')||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'sotet':'vilagos');tema(tm);
 document.getElementById('temaGomb').addEventListener('click',function(){tm=tm==='sotet'?'vilagos':'sotet';ls('mg-tema',tm);tema(tm)});
 
+/* ---------- téli háttér: havazás advent első vasárnapjától december 26-ig ---------- */
+function adventKezd(ev){var kar=new Date(ev,11,25),n=kar.getDay();return new Date(ev,11,25-(n===0?7:n)-21)}
+function teliIdoszak(most){var ev=most.getFullYear(),v=new Date(ev,11,27);return most>=adventKezd(ev)&&most<v}
+var ho={vasznon:null,ctx:null,pelyhek:[],fut:false,id:0,utolso:0};
+var hoKenyszer=/[?&]havazas=1\b/.test(location.search),hoSzezon=hoKenyszer||teliIdoszak(new Date());
+var csendes=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function hoBe(){var b=ls('mg-ho');return b?b==='be':!csendes}
+function hoMeret(){var c=ho.vasznon,d=Math.min(window.devicePixelRatio||1,2);c.width=innerWidth*d;c.height=innerHeight*d;ho.ctx.setTransform(d,0,0,d,0,0);
+  var db=Math.round(Math.min(80,Math.max(28,innerWidth*innerHeight/14000)));
+  while(ho.pelyhek.length<db)ho.pelyhek.push(hoPehely(true));ho.pelyhek.length=db}
+function hoPehely(barhol){var r=Math.random(),csillag=r<.22;
+  return{x:Math.random()*innerWidth,y:barhol?Math.random()*innerHeight:-12,r:csillag?3.5+Math.random()*3:1+Math.random()*2.4,csillag:csillag,
+    v:12+Math.random()*26,leng:.4+Math.random()*.9,f:Math.random()*6.28,szog:Math.random()*6.28,forg:(Math.random()-.5)*.6,a:.45+Math.random()*.5}}
+function hoSzin(){return document.documentElement.getAttribute('data-tema')==='sotet'?'255,255,255':'14,164,201'}
+function hoRajz(t){if(!ho.fut)return;var dt=Math.min((t-(ho.utolso||t))/1000,.05),c=ho.ctx,sz=hoSzin();ho.utolso=t;
+  c.clearRect(0,0,innerWidth,innerHeight);
+  ho.pelyhek.forEach(function(p,i){p.f+=dt*p.leng;p.y+=p.v*dt;p.x+=Math.sin(p.f)*14*dt;p.szog+=p.forg*dt;
+    if(p.y>innerHeight+12||p.x<-20||p.x>innerWidth+20){ho.pelyhek[i]=hoPehely(false);return}
+    c.globalAlpha=p.a*(sz==='255,255,255'?.75:.9);c.strokeStyle=c.fillStyle='rgb('+sz+')';
+    if(p.csillag){c.save();c.translate(p.x,p.y);c.rotate(p.szog);c.lineWidth=1.1;c.lineCap='round';c.beginPath();
+      for(var k=0;k<6;k++){var a=k*Math.PI/3,cx=Math.cos(a),sy=Math.sin(a);c.moveTo(0,0);c.lineTo(cx*p.r*2,sy*p.r*2);
+        var m=p.r*1.2,o=p.r*.6;c.moveTo(cx*m,sy*m);c.lineTo(cx*m+Math.cos(a+.7)*o,sy*m+Math.sin(a+.7)*o);c.moveTo(cx*m,sy*m);c.lineTo(cx*m+Math.cos(a-.7)*o,sy*m+Math.sin(a-.7)*o)}
+      c.stroke();c.restore()}
+    else{c.beginPath();c.arc(p.x,p.y,p.r,0,6.2832);c.fill()}});
+  c.globalAlpha=1;ho.id=requestAnimationFrame(hoRajz)}
+function hoIndit(){if(ho.fut)return;if(!ho.vasznon){ho.vasznon=document.createElement('canvas');ho.vasznon.id='havazas';ho.vasznon.setAttribute('aria-hidden','true');
+    document.body.insertBefore(ho.vasznon,document.body.firstChild);ho.ctx=ho.vasznon.getContext('2d');hoMeret();window.addEventListener('resize',function(){if(ho.vasznon)hoMeret()})}
+  ho.vasznon.hidden=false;ho.fut=true;ho.utolso=0;ho.id=requestAnimationFrame(hoRajz)}
+function hoAllj(){ho.fut=false;cancelAnimationFrame(ho.id);if(ho.vasznon){ho.ctx.clearRect(0,0,innerWidth,innerHeight);ho.vasznon.hidden=true}}
+function hoAllapot(){var g=document.getElementById('hoGomb'),be=hoBe();g.setAttribute('aria-pressed',be?'true':'false');g.title=be?'Havazás kikapcsolása':'Havazás bekapcsolása';
+  if(be&&document.visibilityState!=='hidden')hoIndit();else hoAllj()}
+if(hoSzezon){var hg=document.getElementById('hoGomb');hg.hidden=false;hg.innerHTML=svg('ho');
+  hg.addEventListener('click',function(){ls('mg-ho',hoBe()?'ki':'be');hoAllapot();toast(hoBe()?'Havazás bekapcsolva':'Havazás kikapcsolva')});
+  document.addEventListener('visibilitychange',hoAllapot);hoAllapot()}
+
 /* ---------- útvonal ---------- */
 var BEMENET={kezdolap:'kezdo',hirek:'kezdo',repertoar:'kottak',tagok:'korter'};
 function route(){var h=decodeURIComponent((location.hash||'').slice(1)),p=h.split('/'),cel=BEMENET[p[0]]||p[0];
@@ -1034,7 +1092,7 @@ route();betolt();
 var utolso=Date.now();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&Date.now()-utolso>60000&&!modal){utolso=Date.now();betolt()}});
 
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
-window.__magdala={ui:ui,get sess(){return sess},get S(){return S}};
+window.__magdala={ui:ui,get sess(){return sess},get S(){return S},teliIdoszak:teliIdoszak,adventKezd:adventKezd,ho:ho};
 })();
 </script>
 </body>
