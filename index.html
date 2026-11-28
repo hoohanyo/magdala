@@ -252,6 +252,14 @@ details.past summary{cursor:pointer;color:var(--muted);font-weight:600;padding:8
 .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px}
 .thumbs button{border:0;padding:0;aspect-ratio:1;border-radius:8px;overflow:hidden;cursor:pointer;background:var(--accent-soft);position:relative}
 .thumbs img{width:100%;height:100%;object-fit:cover}
+.thumbs .play{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.thumbs .play span{width:42px;height:42px;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;display:grid;place-items:center}
+.thumbs .play svg{width:20px;height:20px;fill:currentColor;margin-left:2px}
+.acard .cov{position:relative}.acard .vdb{position:absolute;right:8px;bottom:8px;font-size:.7rem;font-weight:700;background:rgba(0,0,0,.62);color:#fff;border-radius:999px;padding:2px 8px;display:inline-flex;gap:4px;align-items:center}
+.acard .vdb svg{width:11px;height:11px;fill:currentColor;opacity:1}
+.lb .lbvid{width:min(100%,calc((100vh - 220px) * 16 / 9));aspect-ratio:16/9;background:#000}
+.lb .lbvid iframe{width:100%;height:100%;border:0;display:block}
+.videlo{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center}.videlo img{width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:var(--accent-soft)}
 .thumbs .bor{position:absolute;left:6px;top:6px;font-size:.66rem;font-weight:700;background:var(--accent);color:var(--on-accent);border-radius:999px;padding:1px 7px}
 .back{font-weight:600;text-decoration:none;display:inline-flex;gap:4px;align-items:center}
 .prog{font-size:.9rem;color:var(--muted)}
@@ -268,7 +276,7 @@ details.past summary{cursor:pointer;color:var(--muted);font-weight:600;padding:8
 .lb .btn.danger{color:#ffb4ab}
 .lb .lbacts{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center}
 .lb input{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:6px 10px;color:#fff;min-width:0;flex:1 1 180px;max-width:320px}
-@media (max-width:640px){.lb .nyil{display:none}.albums{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.acard .ab{padding:10px}}
+@media (max-width:640px){.lb .nyil{display:none}.lb.vid .nyil{display:block;top:auto;bottom:8px;transform:none}.lb .lbvid{width:100%}.albums{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.acard .ab{padding:10px}}
 .about{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);border:1px solid var(--line);background:var(--surface);border-radius:14px;overflow:hidden;text-decoration:none;color:inherit}
 .about img,.about .noimg{width:100%;height:100%;min-height:180px;object-fit:cover}
 .about .noimg,.karv .noimg{display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
@@ -348,7 +356,7 @@ details.past summary{cursor:pointer;color:var(--muted);font-weight:600;padding:8
 <script>
 (function(){
 'use strict';
-var VERZIO='2.1.0';
+var VERZIO='2.2.0';
 var API=(window.MAGDALA_API||'').trim();
 
 /* ---------- ikonok (vonalas) ---------- */
@@ -655,25 +663,35 @@ function vRolunk(){var K=S.korus,cim=K.terkepCim||K.probaHely,al=S.allomasok.sli
     (K.email?'<a class="btn primary" href="mailto:'+esc(K.email)+'">E-mail: '+esc(K.email)+'</a>':'')+(K.telefon?'<a class="btn" href="'+esc(telLink(K.telefon))+'">Hívás: '+esc(K.telefon)+'</a>':'')+'</div></section>';
   return h}
 
+function ytAzon(be){var u=String(be||'').trim();if(/^[\w-]{11}$/.test(u))return u;
+  var m=u.match(/^(?:https?:\/\/)?(?:www\.|m\.|music\.)?(?:youtube\.com|youtube-nocookie\.com|youtu\.be)\/(.*)$/i);if(!m)return'';
+  var v=m[1].match(/[?&]v=([\w-]{11})(?![\w-])/);if(v)return v[1];
+  var q=m[1].match(/^(?:shorts\/|embed\/|live\/|v\/)?([\w-]{11})(?![\w-])/);return q&&!/^(watch|playlist|results|channel)/.test(m[1])?q[1]:''}
+function ytKep(id,nagy){return'https://i.ytimg.com/vi/'+encodeURIComponent(id)+'/'+(nagy?'hqdefault':'mqdefault')+'.jpg'}
+function elemKep(x,w){return x.video?ytKep(x.video,w>500):kepUrl(x.kepId,w)}
+function elemBor(x){return x.kepId||('yt:'+x.video)}
+function borKep(b,w){return /^yt:/.test(b)?ytKep(b.slice(3),true):kepUrl(b,w)}
+function albumBor(a,k){return a.borito||(k[0]?elemBor(k[0]):'')}
+function darabSz(k){var v=k.filter(function(x){return x.video}).length,p=k.length-v,r=[];if(p||!v)r.push(p+' kép');if(v)r.push(v+' videó');return r.join(' · ')}
 function albumKepek(id){return S.kepek.filter(function(k){return k.albumId===id}).sort(function(a,b){return(+a.sorrend||0)-(+b.sorrend||0)})}
 function albumok(){return S.albumok.slice().sort(function(a,b){return(b.datum||'').localeCompare(a.datum||'')})}
 function vGaleria(){
   if(ui.album){var al=S.albumok.filter(function(a){return a.id===ui.album})[0];if(al)return vAlbum(al);ui.album=null}
   var l=albumok(),h='<section class="sec-head"><div><div class="eyebrow">'+l.length+' album</div><h2>Galéria</h2></div></section>';
   if(!l.length)return h+'<p class="empty">Még nincs album.'+(admin()?' A + gombbal hozhatsz létre egyet.':'')+'</p>';
-  h+='<section class="albums">'+l.map(function(a){var k=albumKepek(a.id),bor=a.borito||(k[0]&&k[0].kepId);
-    return'<a class="acard" href="#galeria/'+esc(a.id)+'"><div class="cov">'+(bor?'<img src="'+esc(kepUrl(bor,640))+'" alt="" loading="lazy" referrerpolicy="no-referrer">':svg('gallery'))+'</div>'+
-    '<div class="ab">'+(belepve()&&!a.nyilvanos?'<div class="chips"><span class="chip belso">Csak tagoknak</span></div>':'')+'<h3>'+esc(a.cim)+'</h3><div class="meta"><span>'+esc(a.datum?a.datum.slice(0,4)+'. '+dShort(toDate(a.datum)):'')+'</span><span>'+k.length+' kép</span></div></div></a>'}).join('')+'</section>';
+  h+='<section class="albums">'+l.map(function(a){var k=albumKepek(a.id),bor=albumBor(a,k),vdb=k.filter(function(x){return x.video}).length;
+    return'<a class="acard" href="#galeria/'+esc(a.id)+'"><div class="cov">'+(bor?'<img src="'+esc(borKep(bor,640))+'" alt="" loading="lazy" referrerpolicy="no-referrer">':svg('gallery'))+(vdb?'<span class="vdb">'+svg('play')+vdb+' videó</span>':'')+'</div>'+
+    '<div class="ab">'+(belepve()&&!a.nyilvanos?'<div class="chips"><span class="chip belso">Csak tagoknak</span></div>':'')+'<h3>'+esc(a.cim)+'</h3><div class="meta"><span>'+esc(a.datum?a.datum.slice(0,4)+'. '+dShort(toDate(a.datum)):'')+'</span><span>'+darabSz(k)+'</span></div></div></a>'}).join('')+'</section>';
   return h}
-function vAlbum(a){var k=albumKepek(a.id),bor=a.borito||(k[0]&&k[0].kepId);
-  var h='<a class="back" href="#galeria">‹ Galéria</a><section class="sec-head"><div><div class="eyebrow">'+esc(a.datum?dLong(toDate(a.datum)):'')+' · '+k.length+' kép</div><h2>'+esc(a.cim)+'</h2></div>'+
-    (admin()?'<div class="acts"><button class="btn small primary" data-act="kepHozza">Képek hozzáadása</button><button class="btn small" data-act="edit" data-kind="album" data-id="'+esc(a.id)+'">Szerkesztés</button>'+
+function vAlbum(a){var k=albumKepek(a.id),bor=albumBor(a,k);
+  var h='<a class="back" href="#galeria">‹ Galéria</a><section class="sec-head"><div><div class="eyebrow">'+esc(a.datum?dLong(toDate(a.datum)):'')+' · '+darabSz(k)+'</div><h2>'+esc(a.cim)+'</h2></div>'+
+    (admin()?'<div class="acts"><button class="btn small primary" data-act="kepHozza">Képek hozzáadása</button><button class="btn small" data-act="videoHozza">'+svg('play')+'YouTube-videó</button><button class="btn small" data-act="edit" data-kind="album" data-id="'+esc(a.id)+'">Szerkesztés</button>'+
     (ui.confirm==='album:'+a.id?'<button class="btn small danger" data-act="del" data-kind="album" data-id="'+esc(a.id)+'">Az album és minden képe törlődik</button>':'<button class="btn small danger" data-act="askdel" data-kind="album" data-id="'+esc(a.id)+'">Törlés</button>')+'</div>':'')+'</section>';
   if(belepve()&&!a.nyilvanos)h+='<div class="chips"><span class="chip belso">Csak tagoknak</span></div>';
   if(a.leiras)h+='<p class="lead">'+esc(a.leiras)+'</p>';
   if(ui.feltolt)h+='<p class="prog" id="prog">Feltöltés: '+ui.feltolt.kesz+' / '+ui.feltolt.ossz+' kép…</p>';
-  h+=k.length?'<section class="thumbs">'+k.map(function(x,i){return'<button data-act="nagyit" data-v="'+i+'" aria-label="'+esc(x.felirat||('Kép '+(i+1)))+'"><img src="'+esc(kepUrl(x.kepId,400))+'" alt="" loading="lazy" referrerpolicy="no-referrer">'+(admin()&&x.kepId===bor?'<span class="bor">Borító</span>':'')+'</button>'}).join('')+'</section>':
-    '<p class="empty">Ebben az albumban még nincs kép.'+(admin()?' A „Képek hozzáadása” gombbal tölthetsz fel egyszerre többet is.':'')+'</p>';
+  h+=k.length?'<section class="thumbs">'+k.map(function(x,i){return'<button data-act="nagyit" data-v="'+i+'" aria-label="'+esc(x.felirat||((x.video?'Videó ':'Kép ')+(i+1)))+'"><img src="'+esc(elemKep(x,400))+'" alt="" loading="lazy" referrerpolicy="no-referrer">'+(x.video?'<span class="play"><span>'+svg('play')+'</span></span>':'')+(admin()&&elemBor(x)===bor?'<span class="bor">Borító</span>':'')+'</button>'}).join('')+'</section>':
+    '<p class="empty">Ebben az albumban még nincs kép.'+(admin()?' A „Képek hozzáadása” gombbal tölthetsz fel egyszerre többet is, a „YouTube-videó” gombbal pedig videót tehetsz mellé.':'')+'</p>';
   return h}
 
 function vBelepes(){
@@ -870,20 +888,38 @@ function kepekFel(albumId,files){var hibak=0;ui.feltolt={kesz:0,ossz:files.lengt
     .then(function(){ui.feltolt&&(ui.feltolt.kesz=Math.min(i+1,files.length));if(ui.album===albumId&&!ui.lb)render();frissit();egy(i+1)})}
   egy(0)}
 
+function videoModal(){var albumId=ui.album;if(!albumId)return;
+  openModal('<form class="sheet" id="vidForm" novalidate><h2>YouTube-videó hozzáadása</h2>'+
+    '<div class="field"><label for="v-url">A videó linkje *</label><input type="url" id="v-url" name="url" placeholder="https://youtu.be/…" autocomplete="off"><small>A YouTube-on a videó alatti „Megosztás” gombbal másolhatod ki. Ha a kórus tölti fel, a „Nem nyilvános” beállítás is jó: csak az látja, aki ismeri a linket.</small></div>'+
+    '<div class="videlo" id="v-elo" hidden><img alt="" referrerpolicy="no-referrer"><span class="muted">Ezt a videót teszed az albumba.</span></div>'+
+    '<div class="field"><label for="v-fel">Felirat</label><input id="v-fel" name="felirat" maxlength="300" placeholder="Pl. Ave Maria – adventi hangverseny"></div>'+
+    '<p class="err" id="verr" hidden></p><div class="foot"><button type="button" class="btn" data-act="close">Mégse</button><button type="submit" class="btn primary">Hozzáadás</button></div></form>');
+  var f=modal.querySelector('#vidForm'),er=f.querySelector('#verr'),elo=f.querySelector('#v-elo');
+  f.elements.url.addEventListener('input',function(){var id=ytAzon(this.value);elo.hidden=!id;if(id)elo.querySelector('img').src=ytKep(id,false);er.hidden=true});
+  f.addEventListener('submit',function(e){e.preventDefault();var url=f.elements.url.value.trim(),g=f.querySelector('button[type=submit]');
+    if(!ytAzon(url)){er.textContent=url?'Ez nem YouTube-videó linkje.':'Másold be a videó linkjét.';er.hidden=false;return}
+    g.disabled=true;g.textContent='Hozzáadás…';
+    api({a:'albumVideoFel',albumId:albumId,url:url,felirat:f.elements.felirat.value.trim()}).then(function(j){S.kepek.push(j.kep);
+      var al=S.albumok.filter(function(x){return x.id===albumId})[0];if(al&&j.borito)al.borito=j.borito;ls(cacheKey(),JSON.stringify(S));closeModal();render();toast('A videó bekerült az albumba')})
+    .catch(function(x){er.textContent=x.hiba||'Nem sikerült hozzáadni.';er.hidden=false;g.disabled=false;g.textContent='Hozzáadás'})})}
+
 /* ---------- galéria: nagyító ---------- */
 var lbEl=null;
 function lbNyit(i){if(!ui.album)return;ui.lb={i:i,torol:false};lbRajzol()}
 function lbZar(){if(lbEl){lbEl.remove();lbEl=null}ui.lb=null;document.body.style.overflow=''}
 function lbRajzol(){var k=albumKepek(ui.album);if(!k.length||!ui.lb){lbZar();render();return}
-  var i=ui.lb.i=(ui.lb.i+k.length)%k.length,x=k[i],al=S.albumok.filter(function(a){return a.id===ui.album})[0]||{},bor=al.borito||(k[0]&&k[0].kepId);
+  var i=ui.lb.i=(ui.lb.i+k.length)%k.length,x=k[i],al=S.albumok.filter(function(a){return a.id===ui.album})[0]||{},bor=albumBor(al,k),vid=!!x.video,mi=vid?'videó':'kép';
   if(!lbEl){lbEl=document.createElement('div');lbEl.className='lb';lbEl.setAttribute('role','dialog');lbEl.setAttribute('aria-label','Kép nagyítva');document.body.appendChild(lbEl);document.body.style.overflow='hidden';lbEsemenyek()}
   lbEl.innerHTML='<div class="lbtop"><span class="mono">'+(i+1)+' / '+k.length+'</span><button class="btn small" data-lb="zar">Bezárás ✕</button></div>'+
-    '<div class="lbimg"><img src="'+esc(kepUrl(x.kepId,1600))+'" alt="'+esc(x.felirat)+'" referrerpolicy="no-referrer">'+(k.length>1?'<button class="nyil bal" data-lb="elozo" aria-label="Előző">‹</button><button class="nyil jobb" data-lb="kov" aria-label="Következő">›</button>':'')+'</div>'+
+    '<div class="lbimg">'+(vid?'<div class="lbvid"><iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(x.video)+'?autoplay=1&rel=0&playsinline=1" title="'+esc(x.felirat||'YouTube-videó')+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>':
+      '<img src="'+esc(kepUrl(x.kepId,1600))+'" alt="'+esc(x.felirat)+'" referrerpolicy="no-referrer">')+(k.length>1?'<button class="nyil bal" data-lb="elozo" aria-label="Előző">‹</button><button class="nyil jobb" data-lb="kov" aria-label="Következő">›</button>':'')+'</div>'+
     '<div class="lbalso">'+(x.felirat&&!admin()?'<p>'+esc(x.felirat)+'</p>':'')+
+    (vid?'<div class="lbacts"><a class="btn small" href="https://www.youtube.com/watch?v='+encodeURIComponent(x.video)+'" target="_blank" rel="noopener">Megnyitás a YouTube-on</a></div>':'')+
     (admin()?'<div class="lbacts"><input id="lbFel" value="'+esc(x.felirat)+'" placeholder="Felirat (nem kötelező)" maxlength="300"><button class="btn small" data-lb="felirat">Felirat mentése</button></div>'+
-      '<div class="lbacts">'+(x.kepId===bor?'<span class="chip" style="color:#fff">Ez a borítókép</span>':'<button class="btn small" data-lb="borito">Legyen ez a borítókép</button>')+
-      (ui.lb.torol?'<button class="btn small danger" data-lb="torol">Biztosan törlöd?</button>':'<button class="btn small danger" data-lb="torolKer">Kép törlése</button>')+'</div>':'')+'</div>';
-  var nx=k[(i+1)%k.length];if(nx&&nx!==x){var pre=new Image();pre.referrerPolicy='no-referrer';pre.src=kepUrl(nx.kepId,1600)}
+      '<div class="lbacts">'+(elemBor(x)===bor?'<span class="chip" style="color:#fff">Ez a borítókép</span>':'<button class="btn small" data-lb="borito">Legyen ez a borítókép</button>')+
+      (ui.lb.torol?'<button class="btn small danger" data-lb="torol">Biztosan törlöd?</button>':'<button class="btn small danger" data-lb="torolKer">'+(vid?'Videó':'Kép')+' törlése</button>')+'</div>':'')+'</div>';
+  lbEl.classList.toggle('vid',vid);lbEl.setAttribute('aria-label',vid?'Videó lejátszása':'Kép nagyítva');
+  var nx=k[(i+1)%k.length];if(nx&&nx!==x&&!nx.video){var pre=new Image();pre.referrerPolicy='no-referrer';pre.src=kepUrl(nx.kepId,1600)}
   var b=lbEl.querySelector('[data-lb="zar"]');if(b&&!lbEl.contains(document.activeElement))b.focus()}
 function lbLep(d){if(!ui.lb)return;ui.lb.i+=d;ui.lb.torol=false;lbRajzol()}
 function lbEsemenyek(){var x0=null,y0=null;
@@ -893,9 +929,9 @@ function lbEsemenyek(){var x0=null,y0=null;
     if(a==='zar')lbZar();else if(a==='elozo')lbLep(-1);else if(a==='kov')lbLep(1);
     else if(a==='torolKer'){ui.lb.torol=true;lbRajzol()}
     else if(a==='torol'){api({a:'torol',tipus:'kep',id:x.id}).then(function(){S.kepek=S.kepek.filter(function(y){return y.id!==x.id});
-        var al=S.albumok.filter(function(y){return y.id===ui.album})[0];if(al&&al.borito===x.kepId)al.borito='';ls(cacheKey(),JSON.stringify(S));
-        toast('A kép törölve');ui.lb.torol=false;if(!albumKepek(ui.album).length){lbZar();render()}else{lbRajzol();render()}}).catch(function(e){toast(e.hiba||'Nem sikerült törölni')})}
-    else if(a==='borito'){api({a:'ment',tipus:'album',elem:{id:ui.album,borito:x.kepId}}).then(function(j){var al=S.albumok.filter(function(y){return y.id===ui.album})[0];if(al)al.borito=j.elem.borito;ls(cacheKey(),JSON.stringify(S));toast('Borítókép beállítva');lbRajzol();render()}).catch(function(e){toast(e.hiba||'Nem sikerült')})}
+        var al=S.albumok.filter(function(y){return y.id===ui.album})[0];if(al&&al.borito===elemBor(x))al.borito='';ls(cacheKey(),JSON.stringify(S));
+        toast(x.video?'A videó törölve':'A kép törölve');ui.lb.torol=false;if(!albumKepek(ui.album).length){lbZar();render()}else{lbRajzol();render()}}).catch(function(e){toast(e.hiba||'Nem sikerült törölni')})}
+    else if(a==='borito'){api({a:'ment',tipus:'album',elem:{id:ui.album,borito:elemBor(x)}}).then(function(j){var al=S.albumok.filter(function(y){return y.id===ui.album})[0];if(al)al.borito=j.elem.borito;ls(cacheKey(),JSON.stringify(S));toast('Borítókép beállítva');lbRajzol();render()}).catch(function(e){toast(e.hiba||'Nem sikerült')})}
     else if(a==='felirat'){var v=lbEl.querySelector('#lbFel').value.trim();api({a:'ment',tipus:'kep',elem:{id:x.id,felirat:v}}).then(function(){x.felirat=v;ls(cacheKey(),JSON.stringify(S));toast('Felirat mentve')}).catch(function(e){toast(e.hiba||'Nem sikerült')})}
   });
   lbEl.addEventListener('touchstart',function(e){if(e.touches.length===1){x0=e.touches[0].clientX;y0=e.touches[0].clientY}},{passive:true});
@@ -940,6 +976,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-act]
       if(k==='album'){S.kepek=S.kepek.filter(function(x){return x.albumId!==id});ls(cacheKey(),JSON.stringify(S));toast('Az album törölve');location.hash='#galeria';return}
       ls(cacheKey(),JSON.stringify(S));render();toast('Törölve')}).catch(function(x){toast(x.hiba||'Nem sikerült törölni')});render()}
   else if(a==='kepHozza')kepValaszt();
+  else if(a==='videoHozza')videoModal();
   else if(a==='nagyit')lbNyit(+b.getAttribute('data-v'));
   else if(a==='askmeghivo'){ui.confirm='meghivo:'+id;render()}
   else if(a==='meghivo'){api({a:'meghivoUj',id:id}).then(function(j){var t=S.tagok.filter(function(x){return x.id===id})[0];if(t){t.meghivo=j.meghivo;t.meghivoLejar=j.meghivoLejar;t.vanPin=false;render();kodModal(t)}}).catch(function(x){toast(x.hiba||'Nem sikerült')});render()}
@@ -964,7 +1001,7 @@ document.addEventListener('input',function(e){if(e.target.id==='kereso'){ui.kere
 var elo=null,eloT=null,finom=window.matchMedia&&matchMedia('(hover: hover) and (pointer: fine)').matches;
 function eloMutat(btn){var k=albumKepek(ui.album)[+btn.getAttribute('data-v')];if(!k)return;
   if(!elo){elo=document.createElement('div');elo.className='elonezet';elo.setAttribute('aria-hidden','true');document.body.appendChild(elo)}
-  elo.innerHTML='<img src="'+esc(kepUrl(k.kepId,900))+'" alt="" referrerpolicy="no-referrer"><div><b>'+esc(k.felirat||'')+'</b><span>Kattintás: teljes nézet</span></div>';
+  elo.innerHTML='<img src="'+esc(elemKep(k,900))+'" alt="" referrerpolicy="no-referrer"><div><b>'+esc(k.felirat||'')+'</b><span>'+(k.video?'Kattintás: lejátszás':'Kattintás: teljes nézet')+'</span></div>';
   var r=btn.getBoundingClientRect(),w=Math.min(440,window.innerWidth*.46),h=380,x=r.left+r.width/2-w/2,y=r.top-h-10;
   x=Math.max(10,Math.min(window.innerWidth-w-10,x));if(y<70)y=Math.min(r.bottom+10,window.innerHeight-h-10);
   elo.style.left=x+'px';elo.style.top=y+'px';requestAnimationFrame(function(){if(elo)elo.classList.add('lat')})}
