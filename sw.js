@@ -1,5 +1,5 @@
 // Magdala service worker – hálózat először, ha nincs net, a tárolt változat
-var VERZIO = 'magdala-2.0.0';
+var VERZIO = 'magdala-2.1.0';
 var ALAP = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'ikonok/ikon-192.png', 'ikonok/ikon-512.png', 'ikonok/embl.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(VERZIO).then(function (c) { return c.addAll(ALAP); }).then(function () { return self.skipWaiting(); }));

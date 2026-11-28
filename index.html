@@ -6,6 +6,18 @@
 <title>Magdala Ökumenikus Kórus – Maglód</title>
 <meta name="description" content="A Magdala Ökumenikus Kórus (Maglód) oldala: fellépések, próbák, kották, galéria és hírek.">
 <meta name="theme-color" content="#0A7F9E" id="themeColor">
+<link rel="canonical" href="https://hoohanyo.github.io/magdala/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="hu_HU">
+<meta property="og:site_name" content="Magdala Ökumenikus Kórus">
+<meta property="og:title" content="Magdala Ökumenikus Kórus – Maglód">
+<meta property="og:description" content="Fellépések, kották, galéria és hírek a maglódi Magdala Ökumenikus Kórustól. Énekelj velünk!">
+<meta property="og:url" content="https://hoohanyo.github.io/magdala/">
+<meta property="og:image" content="https://hoohanyo.github.io/magdala/ikonok/megosztas.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"MusicGroup","name":"Magdala Ökumenikus Kórus","alternateName":"Magdala kórus Maglód","genre":["Kórusmuzsika","Egyházzene"],"url":"https://hoohanyo.github.io/magdala/","logo":"https://hoohanyo.github.io/magdala/ikonok/ikon-512.png","image":"https://hoohanyo.github.io/magdala/ikonok/megosztas.png","foundingLocation":{"@type":"Place","name":"Maglód"},"location":{"@type":"Place","name":"Maglód","address":{"@type":"PostalAddress","addressLocality":"Maglód","addressCountry":"HU"}}}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="ikonok/ikon-192.png">
 <link rel="apple-touch-icon" href="ikonok/apple-touch-icon.png">
@@ -109,6 +121,16 @@ main .wrap{padding-block:22px 40px;display:grid;gap:26px}
 .rlist{display:grid;gap:10px}
 .rlist h4{margin:0 0 2px;font-size:.92rem}
 .rlist p{margin:0;font-size:.92rem;color:var(--muted)}
+
+/* Újdonság-jelzés */
+.nav a .szam{position:absolute;top:5px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--danger);color:#FFFFFF;font:700 .68rem/18px var(--body);text-align:center;z-index:2}
+:root[data-tema="sotet"] .nav a .szam{color:#06232C}
+.nav a[aria-current="page"] .szam{display:none}
+.subnav a .szam{display:inline-block;margin-left:6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--danger);color:#FFFFFF;font:700 .7rem/18px var(--body);text-align:center}
+.teendo{display:grid;gap:4px;margin:0;padding:0;list-style:none}
+.teendo a{font-weight:600}
+.felir{display:grid;gap:8px}
+.felir .btn{justify-content:center}
 
 /* Kórustér */
 .subnav{display:flex;gap:6px;flex-wrap:wrap}
@@ -318,13 +340,15 @@ details.past summary{cursor:pointer;color:var(--muted);font-weight:600;padding:8
   <button class="iconbtn" id="temaGomb" aria-label="Világos/sötét téma"></button>
   <a class="iconbtn" id="fiokGomb" href="#fiok" aria-label="Fiók és belépés"></a>
 </div></header>
-<main><div class="wrap" id="root"><div class="loading">Betöltés…</div></div></main>
+<main><div class="wrap" id="root"><div class="loading">Betöltés…</div>
+<noscript><section class="hero"><h1>Magdala Ökumenikus Kórus</h1><p>Maglód</p></section>
+<p>A maglódi Magdala Ökumenikus Kórus oldala: fellépések, próbák, kották, galéria és hírek. Az oldal használatához kapcsold be a JavaScriptet.</p></noscript></div></main>
 <nav class="nav" aria-label="Fő menü"><div class="in" id="nav"></div></nav>
 <script src="config.js"></script>
 <script>
 (function(){
 'use strict';
-var VERZIO='2.0.0';
+var VERZIO='2.1.0';
 var API=(window.MAGDALA_API||'').trim();
 
 /* ---------- ikonok (vonalas) ---------- */
@@ -369,7 +393,7 @@ var SZOLAM={S:'Szoprán',A:'Alt',T:'Tenor',B:'Basszus'};
 /* ---------- állapot ---------- */
 var ui={tab:'kezdo',album:null,lb:null,ksub:'fal',kottaFul:'akt',kereses:'',valaszNyit:null,filter:'mind',confirm:null,belepMod:'tag',betolt:true,offline:false,hiba:''};
 var sess={token:ls('mg-token')||'',szerep:ls('mg-szerep')||'',nev:ls('mg-nev')||'',tagId:ls('mg-tag')||''};
-var S=null;
+var S=null,UJ={fal:0,szavazas:0,reszvetel:0,ossz:0};
 function admin(){return sess.szerep==='admin'}
 function belepve(){return !!sess.token}
 function cacheKey(){return'mg-adat-'+(sess.szerep||'nyilv')}
@@ -384,7 +408,7 @@ function api(body){
 function belepMent(j){sess={token:j.token,szerep:j.szerep,nev:j.nev||'',tagId:j.tagId||''};
   ls('mg-token',sess.token);ls('mg-szerep',sess.szerep);ls('mg-nev',sess.nev);ls('mg-tag',sess.tagId||null)}
 function kilep(lejart){['mg-token','mg-szerep','mg-nev','mg-tag','mg-adat-tag','mg-adat-admin'].forEach(function(k){ls(k,null)});
-  sess={token:'',szerep:'',nev:'',tagId:''};S=null;ui.belepMod='tag';if(lejart)toast('Lejárt a belépés, lépj be újra.');betolt()}
+  sess={token:'',szerep:'',nev:'',tagId:''};S=null;ui.belepMod='tag';ls('mg-latta-fal',null);jelveny(0);if(lejart)toast('Lejárt a belépés, lépj be újra.');betolt()}
 
 function betolt(){
   var c=ls(cacheKey());if(c){try{S=JSON.parse(c)}catch(e){}}
@@ -392,10 +416,18 @@ function betolt(){
   var p=belepve()?api({a:'adatok'}):api({a:'nyilvanos'});
   return p.then(function(j){S=j.adat;ui.offline=false;ui.hiba='';ui.betolt=false;
     if(j.nev&&j.nev!==sess.nev){sess.nev=j.nev;ls('mg-nev',j.nev)}
-    ls(cacheKey(),JSON.stringify(S));render()})
+    ls(cacheKey(),JSON.stringify(S));render();if(!belepve())strukturalt()})
   .catch(function(e){ui.betolt=false;if(e&&e.kod==='kilep')return;
     if(S){ui.offline=true}else{ui.hiba=(e&&e.hiba)||'Nem sikerült betölteni.'}render()});
 }
+/* nyilvános fellépések a keresőknek (schema.org Event) */
+function strukturalt(){try{var t=todayIso(),K=S.korus||{},l=S.esemenyek.filter(function(e){return e.nyilvanos&&e.datum>=t}).slice(0,10).map(function(e){
+    return{'@type':'Event',name:e.cim,startDate:e.datum+(e.ido?'T'+e.ido+':00+01:00':''),eventStatus:'https://schema.org/EventScheduled',eventAttendanceMode:'https://schema.org/OfflineEventAttendanceMode',
+      location:{'@type':'Place',name:e.hely||K.probaHely||'Maglód',address:e.hely||K.terkepCim||'Maglód'},performer:{'@type':'MusicGroup',name:K.nev||'Magdala Ökumenikus Kórus'},
+      organizer:{'@type':'Organization',name:K.nev||'Magdala Ökumenikus Kórus',url:'https://hoohanyo.github.io/magdala/'},url:'https://hoohanyo.github.io/magdala/#naptar'}});
+  var el=document.getElementById('ldEsemenyek');if(!l.length){if(el)el.remove();return}
+  if(!el){el=document.createElement('script');el.type='application/ld+json';el.id='ldEsemenyek';document.head.appendChild(el)}
+  el.textContent=JSON.stringify({'@context':'https://schema.org','@graph':l}).replace(/</g,'\\u003c')}catch(e){}}
 function norm(){if(!S)return;['esemenyek','darabok','hirek','tagok','albumok','kepek','allomasok','reszvetel','uzenetek','szavazasok','dokumentumok'].forEach(function(k){if(!Array.isArray(S[k]))S[k]=[]});S.korus=S.korus||{}}
 function kepUrl(id,w){return'https://lh3.googleusercontent.com/d/'+encodeURIComponent(id)+'=w'+w}
 
@@ -443,7 +475,7 @@ function events(){return S.esemenyek.slice().sort(function(a,b){return(a.datum+a
 function groupByMonth(list){var out='',cur=null;list.forEach(function(e){var k=String(e.datum).slice(0,7);if(k!==cur){if(cur)out+='</div>';cur=k;out+='<div class="month"><div class="eyebrow">'+esc(dMonth(toDate(e.datum)))+'</div>'}out+=eventRow(e)});if(cur)out+='</div>';return out}
 
 function vNaptar(){var t=todayIso(),all=events(),up=all.filter(function(e){return e.datum>=t}),past=all.filter(function(e){return e.datum<t}).reverse();
-  var h='<section class="sec-head"><div><div class="eyebrow">'+(belepve()?'Próbák és fellépések':'Fellépések')+'</div><h2>Naptár</h2></div></section>';
+  var h='<section class="sec-head"><div><div class="eyebrow">'+(belepve()?'Próbák és fellépések':'Fellépések')+'</div><h2>Naptár</h2></div><button class="btn small" data-act="feliratkozas">'+svg('cal')+'Feliratkozás a telefonon</button></section>';
   h+=up.length?'<section>'+groupByMonth(up)+'</section>':'<p class="empty">Nincs kitűzött időpont.'+(admin()?' A + gombbal adhatsz hozzá.':'')+'</p>';
   if(past.length)h+='<details class="past"><summary>Korábbi események ('+past.length+')</summary>'+groupByMonth(past.slice().reverse())+'</details>';
   return h}
@@ -490,6 +522,37 @@ function vTagok(){
     (l.length?l.map(function(t){return'<li'+(t.id===sess.tagId?' class="me"':'')+'>'+esc(t.nev)+(t.megj?'<small>'+esc(t.megj)+'</small>':'')+'</li>'}).join(''):'<li class="muted">Nincs még tag</li>')+'</ul></div>'});
   return h+'</section><p class="muted" style="margin:0;font-size:.9rem">Elérhetőséget (telefon, e-mail) szándékosan nem tárol az oldal.</p>'}
 
+/* ---------- naptár-feliratkozás ---------- */
+function naptarUrl(){var k=belepve()&&S&&S.naptarKulcs?S.naptarKulcs:'nyilvanos';return API+(API.indexOf('?')<0?'?':'&')+'ics='+encodeURIComponent(k)}
+function feliratkozasModal(){var u=naptarUrl(),w=u.replace(/^https?:/,'webcal:'),sajat=belepve()&&S&&S.naptarKulcs;
+  var ios=/iphone|ipad|ipod|macintosh/i.test(navigator.userAgent);
+  openModal('<div class="sheet"><h2>Próbák a telefon naptárában</h2><p style="margin:0">'+(sajat?(admin()?'Ebben minden alkalom benne van.':'Ebben a te alkalmaid vannak: a közös próbák, a fellépések és a '+(SZOLAM[sajatSzolam()]||'saját')+' szólampróbák.')+' A link személyes, ne add tovább.':'Ebben a nyilvános fellépések vannak. Kórustagként lépj be, és a próbákat is megkapod.')+'</p>'+
+    '<div class="felir">'+(ios?'<a class="btn primary" href="'+esc(w)+'">iPhone / iPad naptár</a><a class="btn" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?cid='+encodeURIComponent(w)+'">Google Naptár</a>':
+      '<a class="btn primary" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?cid='+encodeURIComponent(w)+'">Google Naptár (Android)</a><a class="btn" href="'+esc(w)+'">Más naptárprogram</a>')+
+    '<button class="btn" id="naptarMasol" type="button">Link másolása</button></div>'+
+    '<p class="muted" style="margin:0;font-size:.9rem">Egyszer kell beállítani, utána a naptár magától frissül (a Google Naptár néhány óránként). <b>Emlékeztetőt</b> a naptárprogramban kapsz: az iPhone a kezdés előtt 2 órával jelez; a Google Naptárban a naptár beállításainál adhatsz meg alapértelmezett értesítést.</p>'+
+    '<div class="foot"><span></span><button class="btn" data-act="close">Bezárás</button></div></div>');
+  modal.querySelector('#naptarMasol').addEventListener('click',function(){(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){toast('Link a vágólapon')},function(){toast('Nem sikerült másolni')})})}
+
+/* ---------- újdonság-jelzés ---------- */
+function lattaFal(){return ls('mg-latta-fal')||''}
+function ujdonsagok(){var o={fal:0,szavazas:0,reszvetel:0,ossz:0};if(!S||!belepve())return o;
+  var latta=lattaFal(),en=admin()?'admin':sess.tagId;
+  if(!latta&&S.uzenetek.length){latta=new Date().toISOString();ls('mg-latta-fal',latta)}
+  o.fal=S.uzenetek.filter(function(u){return u.datum>latta&&u.szerzoId!==en}).length;
+  if(sess.szerep==='tag'){
+    o.szavazas=S.szavazasok.filter(function(v){return!v.lezarva&&v.sajat<0}).length;
+    var t=todayIso(),hatar=new Date();hatar.setDate(hatar.getDate()+21);var h=hatar.getFullYear()+'-'+pad(hatar.getMonth()+1)+'-'+pad(hatar.getDate());
+    o.reszvetel=S.esemenyek.filter(function(e){return e.datum>=t&&e.datum<=h&&erint(e)&&!reszvetelem(e)}).length}
+  o.ossz=o.fal+o.szavazas+o.reszvetel;return o}
+function jelveny(n){try{if(navigator.setAppBadge){n?navigator.setAppBadge(n):navigator.clearAppBadge()}}catch(e){}}
+function szamHtml(n){return n?'<span class="szam" aria-label="'+n+' új">'+(n>9?'9+':n)+'</span>':''}
+function teendoHtml(){var u=ujdonsagok();if(!u.ossz)return'';var l=[];
+  if(u.reszvetel)l.push('<li><a href="#korter/reszvetel">'+u.reszvetel+' közelgő alkalomra még nem jeleztél vissza</a></li>');
+  if(u.szavazas)l.push('<li><a href="#korter/szavazas">'+u.szavazas+' szavazás vár rád</a></li>');
+  if(u.fal)l.push('<li><a href="#korter/fal">'+u.fal+' új üzenet az üzenőfalon</a></li>');
+  return'<div class="notice info"><div style="flex:1 1 260px"><b>Teendőid</b><ul class="teendo">'+l.join('')+'</ul></div></div>'}
+
 /* ---------- Kórustér ---------- */
 var KSUB=[['fal','Üzenőfal'],['reszvetel','Részvétel'],['szavazas','Szavazások'],['letoltes','Letöltések'],['tagok','Tagok']];
 function idoTxt(iso){var d=new Date(iso);if(isNaN(d))return'';var most=new Date(),perc=Math.round((most-d)/6e4);
@@ -531,7 +594,7 @@ function vLetoltes(){var l=S.dokumentumok;
     '<a class="btn small primary" href="'+esc(pdfLe(d.fajlId))+'" target="_blank" rel="noopener" download aria-label="'+esc(d.cim)+' letöltése">'+svg('le')+'Letöltés</a></div>'}).join('')+'</section>'}
 function vKorter(){var sub=ui.ksub;
   var h='<section class="sec-head"><div><div class="eyebrow">Csak a kórus tagjainak</div><h2>Kórustér</h2></div></section>'+
-    '<nav class="subnav" aria-label="Kórustér részei">'+KSUB.map(function(x){return'<a href="#korter/'+x[0]+'"'+(sub===x[0]?' aria-current="page"':'')+'>'+x[1]+'</a>'}).join('')+'</nav>';
+    '<nav class="subnav" aria-label="Kórustér részei">'+KSUB.map(function(x){var n=x[0]===sub?0:(UJ[x[0]]||0);return'<a href="#korter/'+x[0]+'"'+(sub===x[0]?' aria-current="page"':'')+'>'+x[1]+szamHtml(n)+'</a>'}).join('')+'</nav>';
   return h+({fal:vFal,reszvetel:vReszvetelOssz,szavazas:vSzavazas,letoltes:vLetoltes,tagok:vTagok}[sub]||vFal)()}
 
 function tagAllapot(t){
@@ -560,6 +623,7 @@ function vKezdo(){var K=S.korus,t=todayIso(),up=events().filter(function(e){retu
   var next=up.filter(function(e){return e.tipus==='fellepes'})[0],nextAny=belepve()?up[0]:null;
   var h='<section class="hero"><h1>'+esc(K.nev||'Magdala Ökumenikus Kórus')+'</h1><p>'+esc(K.alcim||'Maglód')+'</p></section>';
   if(!belepve())h+='<div class="notice info"><p>Kórustag vagy? Lépj be, és látod a próbákat, jelezheted, ott leszel-e, és eléred a Kórusteret is.</p><a class="btn small primary" href="#belepes">Belépés</a></div>';
+  if(belepve())h+=teendoHtml();
   if(nextAny&&nextAny!==next)h+=featureHtml(nextAny,'Következő alkalom');
   if(next)h+=featureHtml(next,'Következő fellépés');
   h+='<a class="about" href="#rolunk">'+(K.csoportkep?'<img src="'+esc(kepUrl(K.csoportkep,900))+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'<div class="noimg">'+svg('people')+'</div>')+
@@ -656,8 +720,11 @@ function render(){
   if(ui.tab==='korter'&&!belepve())ui.tab='belepes';
   if(ui.tab==='belepes'&&belepve())ui.tab='fiok';
   if(ui.tab==='fiok'&&!belepve())ui.tab='belepes';
+  if(S&&belepve()&&ui.tab==='korter'&&ui.ksub==='fal'){var mx=S.uzenetek.reduce(function(m,u){return u.datum>m?u.datum:m},lattaFal());if(mx)ls('mg-latta-fal',mx)}
+  UJ=ujdonsagok();jelveny(UJ.ossz);
+  document.title=(ui.tab==='kezdo'?'':(CIMEK[ui.tab]||'')+' – ')+'Magdala Ökumenikus Kórus, Maglód';
   var items=navItems(),idx=-1;items.forEach(function(x,i){if(x[0]===ui.tab)idx=i});
-  document.getElementById('nav').innerHTML='<span class="ind" style="--i:'+Math.max(idx,0)+(idx<0?';opacity:0':'')+'"></span>'+items.map(function(x){return'<a href="#'+x[0]+'"'+(x[0]===ui.tab?' aria-current="page"':'')+'>'+svg(x[2])+'<span>'+x[1]+'</span></a>'}).join('');
+  document.getElementById('nav').innerHTML='<span class="ind" style="--i:'+Math.max(idx,0)+(idx<0?';opacity:0':'')+'"></span>'+items.map(function(x){return'<a href="#'+x[0]+'"'+(x[0]===ui.tab?' aria-current="page"':'')+'>'+svg(x[2])+'<span>'+x[1]+'</span>'+(x[0]==='korter'?szamHtml(UJ.ossz):'')+'</a>'}).join('');
   document.getElementById('tbCim').textContent=CIMEK[ui.tab]||'Magdala';
   document.getElementById('tbDatum').textContent=dLong(new Date());
   var who=document.getElementById('tbWho');who.hidden=!belepve();who.textContent=admin()?'Szerkesztő':sess.nev;
@@ -856,6 +923,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-act]
   var a=b.getAttribute('data-act'),k=b.getAttribute('data-kind'),id=b.getAttribute('data-id');
   if(!egyszer(a)&&a!=='uzTorolKer')ui.confirm=null;
   if(a==='filter'){ui.filter=b.getAttribute('data-v');render()}
+  else if(a==='feliratkozas')feliratkozasModal();
   else if(a==='kottaFul'){ui.kottaFul=b.getAttribute('data-v');render()}
   else if(a==='rsvp')rsvpKuld(id,b.getAttribute('data-v'));
   else if(a==='kijon')kijonModal(id);
