@@ -1,16 +1,29 @@
 {
-  "name": "Magdala – Maglódi kórus",
+  "name": "Magdala Ökumenikus Kórus",
   "short_name": "Magdala",
-  "description": "A Maglódi kórus fellépései, próbái, műsora és hírei.",
+  "description": "A Magdala Ökumenikus Kórus (Maglód) fellépései, próbái, kottái és hírei.",
   "lang": "hu",
   "start_url": "./#kezdo",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#F3F2F8",
-  "theme_color": "#5A3A8E",
+  "background_color": "#F2F8FA",
+  "theme_color": "#0A7F9E",
   "icons": [
-    { "src": "ikonok/ikon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "ikonok/ikon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "ikonok/ikon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "ikonok/ikon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "ikonok/ikon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "ikonok/ikon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
