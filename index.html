@@ -80,6 +80,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .iconbtn .dot{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:#FFFFFF;border:2px solid var(--brand)}
 .who{font-size:.8rem;font-weight:700;color:#FFFFFF;background:rgba(255,255,255,.18);border-radius:999px;padding:3px 10px;white-space:nowrap;max-width:9.5rem;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:420px){.who{display:none}}
+/* telefonon a „Kórustag vagy?” kártya felesleges: az alsó menüben ott a Belépés */
+@media (max-width:640px){.notice.tagbelep{display:none}}
 .tb-title .hosszu{display:inline}.tb-title .rovid{display:none}
 @media (max-width:480px){.tb-title .hosszu{display:none}.tb-title .rovid{display:inline}}
 
@@ -427,7 +429,7 @@ details.past summary{cursor:pointer;color:var(--muted);font-weight:600;padding:8
 <script>
 (function(){
 'use strict';
-var VERZIO='2.5.0';
+var VERZIO='2.5.1';
 var API=(window.MAGDALA_API||'').trim();
 
 /* ---------- ikonok (vonalas) ---------- */
@@ -812,7 +814,7 @@ function kovUnnepSzoveg(d){for(var i=1;i<=40;i++){var x=napPlusz(d,i),u=unnep(x)
 function vKezdo(){var K=S.korus,t=todayIso(),up=events().filter(function(e){return e.datum>=t});
   var next=up.filter(function(e){return e.tipus==='fellepes'})[0],nextAny=belepve()?up[0]:null;
   var h='<section class="hero"><h1>'+esc(K.nev||'Magdala Ökumenikus Kórus')+'</h1><p>'+esc(K.alcim||'Maglód')+'</p></section>'+napKartya();
-  if(!belepve())h+='<div class="notice info"><p>Kórustag vagy? Lépj be, és látod a próbákat, jelezheted, ott leszel-e, és eléred a Kórusteret is.</p><a class="btn small primary" href="#belepes">Belépés</a></div>';
+  if(!belepve())h+='<div class="notice info tagbelep"><p>Kórustag vagy? Lépj be, és látod a próbákat, jelezheted, ott leszel-e, és eléred a Kórusteret is.</p><a class="btn small primary" href="#belepes">Belépés</a></div>';
   if(belepve())h+=teendoHtml();
   if(nextAny&&nextAny!==next)h+=featureHtml(nextAny,'Következő alkalom');
   if(next)h+=featureHtml(next,'Következő fellépés');
